@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 import uvicorn
 
-from backend import run_workflow 
+from backend import run_workflow
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -40,16 +40,18 @@ def run_agents(payload: RunRequest):
 
     try:
         return run_workflow(topic)
+    except RuntimeError as exc:  # e.g. missing API key
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         # Keep the demo response friendly while preserving the useful error text.
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 
-# if __name__ == "__main__":
-#     uvicorn.run(
-#         "app:app",
-#         host="127.0.0.1",
-#         port=8000,
-#         reload=True
-#     )
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+if __name__ == "__main__":
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
