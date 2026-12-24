@@ -79,7 +79,9 @@ async function runAgentLoop() {
 
         timeline.innerHTML = data.events.map(renderEvent).join("");
         finalAnswer.textContent = data.final_answer;
-        finalDecision.textContent = data.final_decision || "DONE";
+        finalDecision.textContent = data.stopped_by_limit
+            ? `${data.final_decision} (limit of ${data.max_revisions} reached)`
+            : (data.final_decision || "DONE");
         finalDecision.className = `decision ${(data.final_decision || "pass").toLowerCase()}`;
         summaryBadge.textContent = `${data.revision_count} revision${data.revision_count === 1 ? "" : "s"} used`;
 
